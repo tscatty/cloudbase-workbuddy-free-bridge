@@ -1,0 +1,19 @@
+<view class="wrap">
+  <view class="card">
+    <view class="title">WorkBuddy 免费额度桥接端</view>
+    <view class="row">小程序 AppID：<text class="mono">{{appId}}</text></view>
+    <view class="row">云环境：<text class="mono">{{envId}}</text></view>
+    <view class="row">本地入口：<text class="mono">{{proxyUrl}}</text></view>
+    <view class="row">桥接状态：<text class="status">{{statusText}}</text></view>
+    <view class="row muted">{{detail}}</view>
+    <view class="row">任务统计：执行中 {{runningTasks}} · 完成 {{completed}} · 失败 {{failed}}</view>
+    <button type="primary" bindtap="startBridge" disabled="{{enabled}}">启动桥接轮询</button>
+    <button bindtap="stopBridge" disabled="{{!enabled}}">停止桥接轮询</button>
+    <button type="default" loading="{{testing}}" bindtap="selfTest">小程序内直连测试免费模型</button>
+    <view class="result" wx:if="{{testResult}}">{{testResult}}</view>
+  </view>
+  <view class="card logcard">
+    <view class="subtitle">最近日志</view>
+    <view class="logline" wx:for="{{logs}}" wx:key="index">{{item}}</view>
+  </view>
+</view>

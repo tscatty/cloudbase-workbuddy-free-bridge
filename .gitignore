@@ -1,0 +1,41 @@
+# ===== 敏感配置：绝对不要提交 =====
+config.json
+config.local.json
+*user-session*.json
+*gh_token*
+*.token
+
+# ===== 运行日志与状态 =====
+*.log
+watchdog.state.json
+proxy-bg.log
+proxy.log
+watchdog.log
+
+# ===== 备份文件 =====
+*.bak
+*.bak-*
+*.orig
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.env
+venv/
+.venv/
+
+# ===== Node =====
+node_modules/
+npm-debug.log*
+
+# ===== 编辑器 / 系统 =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 微信开发者工具本地产物 =====
+miniprogram/.wechatide/
+miniprogram/project.private.config.json
+miniprogram/.miniprogram/

@@ -1,0 +1,6 @@
+{
+  "apiKey": "这里填你自己的 CloudBase 管理员 API Key（形如 eyJhbGciOi...，从云开发控制台 -> 环境 -> API Key 获取）",
+  "port": 8788,
+  "bridge": true,
+  "proxyKey": ""
+}

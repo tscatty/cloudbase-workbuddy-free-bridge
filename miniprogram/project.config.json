@@ -1,0 +1,16 @@
+{
+  "description": "WorkBuddy CloudBase 免费额度桥接小程序（把 env 填进 config.js，把 appid 换成你自己的）",
+  "appid": "touristappid",
+  "projectname": "workbuddy-cloudbase-free-bridge",
+  "miniprogramRoot": "./",
+  "compileType": "miniprogram",
+  "libVersion": "3.15.1",
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false,
+    "coverView": true
+  }
+}
