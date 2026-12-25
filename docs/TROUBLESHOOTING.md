@@ -120,3 +120,23 @@ const r = await model.generateText({ model: 'hy4-flash', messages: [...] });
 - `miniprogram/config.js` 的 `BASE_URL`
 
 改完重启反代与小程序。
+
+
+---
+
+## 八、`request:fail timeout`（60 秒整失败）
+
+**现象**：请求精确在 60 秒后失败，报错 `request:fail timeout`。
+
+**根因**：
+- 小程序 SDK 的 `streamText` **不会把 `tools` 传给上游**（实测原始流式 chunk 里没有 `tool_calls`，模型会回答"没有该工具"）。
+- 所以带工具调用的请求只能走非流式 `generateText`。
+- 而 `generateText` 底层是原生 `wx.request`，**默认 60 秒超时**。长输出任务（写长代码/长文档）很容易超 60 秒被掐断。
+
+**解决（本仓库已内置）**：
+1. 给 `generateText` 传 `timeout: 180000` 参数 —— 实测**原生层支持**，非流式任务能跑超过 60 秒（实测 103 秒长输出正常返回）。
+2. 对超时类错误自动重试（最多 3 次，2s/4s/6s 退避），业务错误不重试。
+
+> 如果你是从旧版本拉的代码，把 `miniprogram/bridge.js` 里的 `generateText` 调用换成带 `timeout` 参数的版本即可。
+
+**附：`deepseek-v4.1-flash` 思考 token 占比高**，`max_tokens` 给太小（如 64）会导致 `content` 为空（token 全花在 `reasoning_content` 里了），不是故障，调大即可。

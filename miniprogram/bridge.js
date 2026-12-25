@@ -115,6 +115,34 @@ function extractEventData(ev) {
   try { return JSON.stringify(ev); } catch (e) { return String(ev); }
 }
 
+// 超时/网络类错误才值得重试；业务错误（如额度耗尽、参数错）直接抛
+function isRetryableErr(msg) {
+  const s = String(msg || '').toLowerCase();
+  if (s.indexOf('timeout') >= 0 || s.indexOf('timed out') >= 0) return true;
+  if (s.indexOf('request:fail') >= 0 && (s.indexOf('abort') >= 0 || s.indexOf('fail') >= 0) && s.indexOf('http') < 0) return true;
+  return false;
+}
+
+// generateText 底层是原生 wx.request，默认 60s 超时；
+// 传 timeout 参数可放宽该限制（实测有效，非流式任务能跑超 60 秒），并对超时自动重试。
+async function genWithRetry(model, payload, maxTries) {
+  const tries = maxTries || 3;
+  let lastErr = null;
+  for (let i = 1; i <= tries; i++) {
+    try {
+      return await model.generateText(Object.assign({}, payload, { timeout: 180000 }));
+    } catch (e) {
+      lastErr = e;
+      const msg = errText(e);
+      const retryable = isRetryableErr(msg);
+      pushLog('generateText 第 ' + i + '/' + tries + ' 次失败: ' + msg + (retryable && i < tries ? '，准备重试' : ''));
+      if (!retryable || i === tries) throw e;
+      await sleep(2000 * i);
+    }
+  }
+  throw lastErr;
+}
+
 async function runTask(task) {
   state.runningTasks += 1;
   const tag = `${task.id.slice(-6)} (${(task.body && task.body.model) || ''})`;
@@ -160,7 +188,7 @@ async function runTask(task) {
       if (postError) throw postError;
       await httpJson('POST', '/__bridge/done', { taskId: task.id, ok: true }, 30000);
     } else {
-      const result = await model.generateText(payload);
+      const result = await genWithRetry(model, payload, 3);
       await httpJson('POST', '/__bridge/done', { taskId: task.id, ok: true, result }, 30000);
     }
     state.completed += 1;
